@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E7kili - Talk with AI Smarter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --neon-blue: #00d4ff;
+            --neon-purple: #8b5cf6;
+            --neon-cyan: #06b6d4;
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.5);
+        }
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            overflow: hidden;
+        }
+        
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.6;
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .orb1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);
+            top: -150px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+        
+        .orb2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--neon-purple) 0%, transparent 70%);
+            bottom: -200px;
+            right: -200px;
+            animation-delay: 5s;
+        }
+        
+        .orb3 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, var(--neon-cyan) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 10s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        /* Neon glow effects */
+        .neon-text {
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue), 0 0 30px var(--neon-blue);
+        }
+        
+        .neon-border {
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue), inset 0 0 10px rgba(0, 212, 255, 0.1);
+        }
+        
+        .neon-button {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .neon-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .neon-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .neon-button:hover::before {
+            left: 100%;
+        }
+        
+        /* Chat bubbles */
+        .chat-bubble {
+            position: relative;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+        
+        .user-bubble {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .ai-bubble {
+            background: rgba(30, 41, 59, 0.8);
+            color: #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .trial-bubble {
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+        }
+        
+        .error-bubble {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+        
+        /* Image message */
+        .image-message {
+            max-width: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .image-message img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* Typing indicator */
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 18px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--neon-cyan);
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+        
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Page transitions */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 3D illustration placeholder */
+        .ai-illustration {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-illustration::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.5;
+            }
+        }
+        
+        /* Feature cards hover effect */
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        }
+        
+        /* Model selector */
+        .model-selector {
+            position: relative;
+        }
+        
+        .model-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin-top: 4px;
+            z-index: 10;
+            display: none;
+        }
+        
+        .model-dropdown.active {
+            display: block;
+        }
+        
+        .model-option {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .model-option:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        /* Image upload button */
+        .upload-button {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .upload-button input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .upload-button:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .upload-button.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .upload-button.disabled:hover {
+            background: transparent;
+        }
+        
+        /* Footer */
+        footer {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .ai-illustration {
+                height: 250px;
+            }
+            
+            .model-selector {
+                width: 100%;
+            }
+            
+            .chat-bubble {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="floating-orb orb1"></div>
+        <div class="floating-orb orb2"></div>
+        <div class="floating-orb orb3"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold neon-text">E7kili</div>
+                <div class="hidden md:flex space-x-6">
+                    <button onclick="showPage('home')" class="nav-link hover:text-cyan-400 transition">Home</button>
+                    <button onclick="showPage('features')" class="nav-link hover:text-cyan-400 transition">Features</button>
+                    <button onclick="showPage('about')" class="nav-link hover:text-cyan-400 transition">About</button>
+                    <button onclick="showPage('contact')" class="nav-link hover:text-cyan-400 transition">Contact</button>
+                </div>
+                <button onclick="toggleMobileMenu()" class="md:hidden">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-2">
+                <button onclick="showPage('home'); toggleMobileMenu()" class="block w-full text-left py-2 hover:text-cyan-400 transition">Home</button>
+                <button onclick="showPage('features'); toggleMobileMenu()" class="block w-full text-left py-2 hover:text-cyan-400 transition">Features</button>
+                <button onclick="showPage('about'); toggleMobileMenu()" class="block w-full text-left py-2 hover:text-cyan-400 transition">About</button>
+                <button onclick="showPage('contact'); toggleMobileMenu()" class="block w-full text-left py-2 hover:text-cyan-400 transition">Contact</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <section class="min-h-screen flex items-center justify-center pt-20">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="space-y-6">
+                        <h1 class="text-5xl md:text-7xl font-bold leading-tight">
+                            E7kili – <span class="neon-text">Talk with AI Smarter</span>
+                        </h1>
+                        <p class="text-xl text-gray-300">
+                            Experience the future of conversation with our advanced AI chat platform. 
+                            Get instant answers, creative ideas, and intelligent assistance 24/7.
+                        </p>
+                        <button onclick="showPage('chat')" class="neon-button text-white font-semibold py-4 px-8 rounded-full text-lg">
+                            Start Chatting
+                        </button>
+                    </div>
+                    <div class="ai-illustration flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fas fa-robot text-6xl mb-4" style="color: var(--neon-blue);"></i>
+                            <p class="text-lg">AI-Powered Communication</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Features Page -->
+    <div id="features" class="page">
+        <section class="min-h-screen pt-20">
+            <div class="container mx-auto px-4 py-12">
+                <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 neon-text">Powerful Features</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="glass rounded-2xl p-8 feature-card">
+                        <div class="text-5xl mb-6" style="color: var(--neon-blue);">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h3 class="text-2xl font-semibold mb-4">Real-time AI Chat</h3>
+                        <p class="text-gray-300">
+                            Experience lightning-fast responses with our advanced AI models. 
+                            Get instant answers to your questions in real-time.
+                        </p>
+                    </div>
+                    <!-- Feature 2 -->
+                    <div class="glass rounded-2xl p-8 feature-card">
+                        <div class="text-5xl mb-6" style="color: var(--neon-purple);">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="text-2xl font-semibold mb-4">Secure Conversations</h3>
+                        <p class="text-gray-300">
+                            Your privacy is our priority. All conversations are encrypted 
+                            and never stored on our servers.
+                        </p>
+                    </div>
+                    <!-- Feature 3 -->
+                    <div class="glass rounded-2xl p-8 feature-card">
+                        <div class="text-5xl mb-6" style="color: var(--neon-cyan);">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        <h3 class="text-2xl font-semibold mb-4">Image Analysis</h3>
+                        <p class="text-gray-300">
+                            Upload images and get AI-powered analysis and descriptions. 
+                            Supported by select models.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page">
+        <section class="min-h-screen pt-20">
+            <div class="container mx-auto px-4 py-12">
+                <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 neon-text">About E7kili</h2>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="glass rounded-2xl p-8">
+                        <img src="https://picsum.photos/seed/e7kili/600/400.jpg" alt="E7kili Team" class="rounded-lg w-full">
+                    </div>
+                    <div class="space-y-6">
+                        <h3 class="text-3xl font-semibold">Our Mission</h3>
+                        <p class="text-gray-300 leading-relaxed">
+                            At E7kili, we believe in the power of artificial intelligence to transform 
+                            how we communicate and access information. Our mission is to make advanced 
+                            AI technology accessible to everyone, everywhere.
+                        </p>
+                        <p class="text-gray-300 leading-relaxed">
+                            Founded in 2023, we're a team of passionate AI researchers, engineers, 
+                            and designers working together to create the most intuitive and powerful 
+                            chat platform on the planet.
+                        </p>
+                        <div class="flex space-x-4">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold neon-text">100K+</div>
+                                <div class="text-gray-400">Active Users</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold neon-text">50+</div>
+                                <div class="text-gray-400">Languages</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold neon-text">99.9%</div>
+                                <div class="text-gray-400">Uptime</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact" class="page">
+        <section class="min-h-screen pt-20">
+            <div class="container mx-auto px-4 py-12">
+                <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 neon-text">Get in Touch</h2>
+                <div class="max-w-2xl mx-auto">
+                    <form class="glass rounded-2xl p-8 space-y-6">
+                        <div>
+                            <label class="block mb-2 text-sm font-medium">Name</label>
+                            <input type="text" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-cyan-400 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-medium">Email</label>
+                            <input type="email" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-cyan-400 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-medium">Message</label>
+                            <textarea rows="5" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-cyan-400 focus:outline-none transition"></textarea>
+                        </div>
+                        <button type="submit" class="w-full neon-button text-white font-semibold py-3 px-6 rounded-lg">
+                            Send Message
+                        </button>
+                    </form>
+                    <div class="flex justify-center space-x-6 mt-12">
+                        <a href="#" class="text-3xl hover:text-cyan-400 transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-3xl hover:text-cyan-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="text-3xl hover:text-cyan-400 transition"><i class="fab fa-github"></i></a>
+                        <a href="#" class="text-3xl hover:text-cyan-400 transition"><i class="fab fa-discord"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Chat Interface -->
+    <div id="chat" class="page">
+        <section class="min-h-screen pt-20">
+            <div class="container mx-auto px-4 py-12 max-w-4xl">
+                <div class="glass rounded-2xl h-[80vh] flex flex-col">
+                    <!-- Chat Header -->
+                    <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                                <i class="fas fa-robot text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">E7kili AI Assistant</h3>
+                                <p class="text-sm text-gray-400" id="currentModel">Powered by DeepSeek R1</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="model-selector">
+                                <button onclick="toggleModelDropdown()" class="text-sm font-medium px-3 py-1 rounded-full bg-gray-800 flex items-center space-x-2">
+                                    <span id="selectedModel">DeepSeek R1</span>
+                                    <i class="fas fa-chevron-down text-xs"></i>
+                                </button>
+                                <div id="modelDropdown" class="model-dropdown">
+                                    <div class="model-option" onclick="selectModel('deepseek/deepseek-r1:free', 'DeepSeek R1', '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', false)">
+                                        DeepSeek R1
+                                    </div>
+                                    <div class="model-option" onclick="selectModel('moonshot/kimi-vl-a3b-thinking', 'Kimi VL A3B Thinking', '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', true)">
+                                        Kimi VL A3B Thinking
+                                    </div>
+                                    <div class="model-option" onclick="selectModel('google/gemini-2.5-flash-image-preview', 'Gemini 2.5 Flash', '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', true)">
+                                        Gemini 2.5 Flash Image Preview
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="trialCounter" class="text-sm font-medium px-3 py-1 rounded-full bg-gray-800">
+                                Trial: 0/30
+                            </div>
+                            <button onclick="showPage('home')" class="text-gray-400 hover:text-white transition">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Messages -->
+                    <div id="chatMessages" class="flex-1 overflow-y-auto p-6 space-y-4">
+                        <!-- AI Message -->
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-white text-sm"></i>
+                            </div>
+                            <div class="chat-bubble ai-bubble">
+                                Hello! I'm E7kili, powered by DeepSeek R1. You have 30 free messages to try me out. How can I assist you today?
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <div class="p-6 border-t border-gray-700">
+                        <form onsubmit="sendMessage(event)" class="flex space-x-4">
+                            <div class="upload-button px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-gray-400 hover:text-white transition cursor-pointer" id="uploadButton">
+                                <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="chatInput"
+                                placeholder="Type your message..." 
+                                class="flex-1 px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-cyan-400 focus:outline-none transition"
+                            >
+                            <button type="submit" class="neon-button text-white px-6 py-3 rounded-lg">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-6 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400">
+                &copy; 2025 E7kili. All rights reserved. By
+                <a href="https://aouadigroup.tn" target="_blank" class="text-cyan-400 hover:text-cyan-300 transition">
+                    Aouadi Group
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // OpenRouter API Configuration
+        const API_URL = "https://openrouter.ai/api/v1/chat/completions";
+        const TRIAL_LIMIT = 30; // Number of free messages per user
+        
+        // Model configuration
+        let currentModel = {
+            name: "DeepSeek R1",
+            value: "deepseek/deepseek-r1:free",
+            token: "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",
+            supportsImages: false
+        };
+        
+        let uploadedImage = null;
+        
+        // Trial limit management
+        function getTrialUsage() {
+            return parseInt(localStorage.getItem('e7kili_trial_usage') || '0');
+        }
+        
+        function incrementTrialUsage() {
+            const current = getTrialUsage();
+            localStorage.setItem('e7kili_trial_usage', (current + 1).toString());
+            updateTrialCounter();
+        }
+        
+        function isTrialLimitReached() {
+            return getTrialUsage() >= TRIAL_LIMIT;
+        }
+        
+        function updateTrialCounter() {
+            const usage = getTrialUsage();
+            const remaining = TRIAL_LIMIT - usage;
+            const counter = document.getElementById('trialCounter');
+            if (counter) {
+                counter.textContent = `Trial: ${remaining}/${TRIAL_LIMIT}`;
+                counter.className = remaining > 0 
+                    ? "text-sm font-medium px-3 py-1 rounded-full bg-gray-800"
+                    : "text-sm font-medium px-3 py-1 rounded-full bg-red-900 text-red-200";
+            }
+        }
+        
+        // Model selection
+        function toggleModelDropdown() {
+            const dropdown = document.getElementById('modelDropdown');
+            dropdown.classList.toggle('active');
+        }
+        
+        function selectModel(modelValue, modelName, modelToken, supportsImages) {
+            currentModel = {
+                name: modelName,
+                value: modelValue,
+                token: modelToken,
+                supportsImages: supportsImages
+            };
+            
+            // Update UI
+            document.getElementById('selectedModel').textContent = modelName;
+            document.getElementById('currentModel').textContent = `Powered by ${modelName}`;
+            
+            // Update upload button state
+            const uploadButton = document.getElementById('uploadButton');
+            if (supportsImages) {
+                uploadButton.classList.remove('disabled');
+                uploadButton.onclick = () => document.getElementById('imageInput').click();
+            } else {
+                uploadButton.classList.add('disabled');
+                uploadButton.onclick = null;
+            }
+            
+            // Close dropdown
+            document.getElementById('modelDropdown').classList.remove('active');
+            
+            // Update welcome message
+            const chatMessages = document.getElementById('chatMessages');
+            if (chatMessages.children.length === 1) {
+                const supportText = supportsImages ? " I can also analyze images!" : "";
+                chatMessages.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="chat-bubble ai-bubble">
+                            Hello! I'm E7kili, powered by ${modelName}.${supportText} You have 30 free messages to try me out. How can I assist you today?
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Image upload handling
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!currentModel.supportsImages) {
+                showError("This model doesn't support image analysis. Please select Kimi VL A3B Thinking or Gemini 2.5 Flash.");
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImage = e.target.result;
+                
+                // Add image to chat
+                const imageHtml = `
+                    <div class="flex items-start space-x-3 justify-end">
+                        <div class="chat-bubble user-bubble p-0">
+                            <div class="image-message">
+                                <img src="${uploadedImage}" alt="Uploaded image">
+                            </div>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-user text-white text-sm"></i>
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', imageHtml);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // Auto-send the image for analysis
+                analyzeImage();
+            };
+            reader.readAsDataURL(file);
+            
+            // Reset input
+            event.target.value = '';
+        }
+        
+        // Analyze uploaded image
+        async function analyzeImage() {
+            if (!uploadedImage) return;
+            
+            // Check trial limit
+            if (isTrialLimitReached()) {
+                showTrialLimitMessage();
+                return;
+            }
+            
+            // Show typing indicator
+            const typingHtml = `
+                <div id="typingIndicator" class="flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', typingHtml);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                // Convert image to base64
+                const base64Image = uploadedImage.split(',')[1];
+                
+                // Increment trial usage
+                incrementTrialUsage();
+                
+                // Call API
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${currentModel.token}`,
+                        "Content-Type": "application/json",
+                        "HTTP-Referer": "https://e7kili.com",
+                        "X-Title": "E7kili AI"
+                    },
+                    body: JSON.stringify({
+                        model: currentModel.value,
+                        messages: [
+                            {
+                                role: "user",
+                                content: [
+                                    {
+                                        type: "text",
+                                        text: "Please analyze this image and provide a detailed description."
+                                    },
+                                    {
+                                        type: "image_url",
+                                        image_url: {
+                                            url: `data:image/jpeg;base64,${base64Image}`
+                                        }
+                                    }
+                                ]
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 800
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`API request failed: ${errorData.error?.message || response.statusText}`);
+                }
+                
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                // Remove typing indicator
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) typingIndicator.remove();
+                
+                // Add AI response
+                const aiMessageHtml = `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="chat-bubble ai-bubble">
+                            ${aiResponse}
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', aiMessageHtml);
+                
+            } catch (error) {
+                console.error('API Error:', error);
+                
+                // Remove typing indicator
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) typingIndicator.remove();
+                
+                // Show error message
+                showError(`Sorry, I encountered an error: ${error.message}. Please try again later.`);
+            }
+            
+            // Clear uploaded image
+            uploadedImage = null;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Page Navigation
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update trial counter when chat page is shown
+            if (pageId === 'chat') {
+                updateTrialCounter();
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Chat Functionality
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        
+        // Call OpenRouter API with selected model
+        async function callOpenRouterAPI(message) {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${currentModel.token}`,
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": "https://e7kili.com",
+                    "X-Title": "E7kili AI"
+                },
+                body: JSON.stringify({
+                    model: currentModel.value,
+                    messages: [
+                        {
+                            role: "user",
+                            content: message
+                        }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 800
+                })
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(`API request failed: ${errorData.error?.message || response.statusText}`);
+            }
+            
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+        
+        // Send message function
+        async function sendMessage(event) {
+            event.preventDefault();
+            
+            const message = chatInput.value.trim();
+            if (!message && !uploadedImage) return;
+            
+            // Check trial limit
+            if (isTrialLimitReached()) {
+                showTrialLimitMessage();
+                return;
+            }
+            
+            // Add user message to chat if there's text
+            if (message) {
+                const userMessageHtml = `
+                    <div class="flex items-start space-x-3 justify-end">
+                        <div class="chat-bubble user-bubble">
+                            ${message}
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-user text-white text-sm"></i>
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', userMessageHtml);
+            }
+            
+            // Clear input
+            chatInput.value = '';
+            
+            // Show typing indicator
+            const typingHtml = `
+                <div id="typingIndicator" class="flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', typingHtml);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                // Increment trial usage
+                incrementTrialUsage();
+                
+                // Prepare message content
+                let messageContent;
+                if (uploadedImage && currentModel.supportsImages) {
+                    // Combine text and image
+                    const base64Image = uploadedImage.split(',')[1];
+                    messageContent = [
+                        {
+                            type: "text",
+                            text: message || "Please analyze this image."
+                        },
+                        {
+                            type: "image_url",
+                            image_url: {
+                                url: `data:image/jpeg;base64,${base64Image}`
+                            }
+                        }
+                    ];
+                } else {
+                    // Text only
+                    messageContent = message;
+                }
+                
+                // Call API
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${currentModel.token}`,
+                        "Content-Type": "application/json",
+                        "HTTP-Referer": "https://e7kili.com",
+                        "X-Title": "E7kili AI"
+                    },
+                    body: JSON.stringify({
+                        model: currentModel.value,
+                        messages: [
+                            {
+                                role: "user",
+                                content: messageContent
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 800
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`API request failed: ${errorData.error?.message || response.statusText}`);
+                }
+                
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                // Remove typing indicator
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) typingIndicator.remove();
+                
+                // Add AI response to chat
+                const aiMessageHtml = `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="chat-bubble ai-bubble">
+                            ${aiResponse}
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', aiMessageHtml);
+                
+            } catch (error) {
+                console.error('API Error:', error);
+                
+                // Remove typing indicator
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) typingIndicator.remove();
+                
+                // Show error message
+                showError(`Sorry, I encountered an error: ${error.message}. Please try again later.`);
+            }
+            
+            // Clear uploaded image
+            uploadedImage = null;
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Show trial limit message
+        function showTrialLimitMessage() {
+            const trialMessageHtml = `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-yellow-500 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-exclamation-triangle text-white text-sm"></i>
+                    </div>
+                    <div class="chat-bubble ai-bubble trial-bubble">
+                        Trial limit reached. Please subscribe to continue.
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', trialMessageHtml);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Show error message
+        function showError(message) {
+            const errorMessageHtml = `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-exclamation-circle text-white text-sm"></i>
+                    </div>
+                    <div class="chat-bubble ai-bubble error-bubble">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', errorMessageHtml);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Smooth scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all feature cards
+        document.addEventListener('DOMContentLoaded', () => {
+            const featureCards = document.querySelectorAll('.feature-card');
+            featureCards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+            
+            // Initialize trial counter
+            updateTrialCounter();
+            
+            // Initialize upload button state
+            selectModel('deepseek/deepseek-r1:free', 'DeepSeek R1', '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', false);
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (event) => {
+                const modelSelector = document.querySelector('.model-selector');
+                if (!modelSelector.contains(event.target)) {
+                    document.getElementById('modelDropdown').classList.remove('active');
+                }
+            });
+        });
+
+        // Form submission handler
+        document.querySelector('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Show success message
+            const successMessage = document.createElement('div');
+            successMessage.className = 'fixed top-20 right-4 glass px-6 py-3 rounded-lg text-green-400';
+            successMessage.textContent = 'Message sent successfully!';
+            document.body.appendChild(successMessage);
+            
+            setTimeout(() => {
+                successMessage.remove();
+            }, 3000);
+            
+            // Reset form
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>
